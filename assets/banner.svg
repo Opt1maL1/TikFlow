@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 280" width="860" height="280" role="img" aria-label="TikFlow">
+  <defs>
+    <clipPath id="card-clip">
+      <rect x="0" y="0" width="860" height="280" rx="34" ry="34"/>
+    </clipPath>
+    <path id="note" d="M 56 10 L 68 10 C 69 22 77 30 89 31 L 89 43 C 81 43 74 40 68 36 L 68 65 C 68 80 56 91 41 91 C 26 91 15 80 15 65 C 15 50 27 39 42 39 C 44 39 46 39.3 48 40 L 48 52 C 46 51.2 44 50.8 42 50.8 C 34 50.8 27 57 27 65 C 27 73 33.5 79.2 41.5 79.2 C 50 79.2 56 73 56 64 Z"/>
+    <g id="watermark">
+      <use href="#note" transform="translate(-2.5, -2.0)" fill="none" stroke="rgba(0,0,0,0.095)" stroke-width="4.5" stroke-linejoin="round"/>
+      <use href="#note" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.28)" stroke-width="3.6" stroke-linejoin="round"/>
+    </g>
+  </defs>
+
+  <g clip-path="url(#card-clip)">
+    <rect x="0" y="0" width="860" height="280" fill="#D2D2D2"/>
+
+    <use href="#watermark" transform="translate(69, 22) rotate(-18) scale(1.15) translate(-50, -50)"/>
+    <use href="#watermark" transform="translate(774, 39) rotate(12) scale(2.1) translate(-50, -50)"/>
+    <use href="#watermark" transform="translate(189, 269) rotate(24) scale(1.4) translate(-50, -50)"/>
+    <use href="#watermark" transform="translate(722, 266) rotate(-14) scale(1.9) translate(-50, -50)"/>
+
+    <text x="430" y="160" text-anchor="middle" fill="#141414" stroke="#141414" stroke-width="2" stroke-linejoin="round" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="88" font-weight="900" letter-spacing="-3.5">
+      TikFlow
+    </text>
+  </g>
+</svg>

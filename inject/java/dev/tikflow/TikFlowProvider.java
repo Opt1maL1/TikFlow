@@ -1,0 +1,137 @@
+package dev.tikflow;
+
+import android.app.Application;
+import android.content.ContentProvider;
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.ParcelFileDescriptor;
+
+import java.io.File;
+
+/**
+ * The mod's way into a running TikTok, and it is not a patch at all.
+ *
+ * Android instantiates every content provider an app declares before the
+ * application's own onCreate, whether anything ever queries it or not. So a
+ * provider that answers nothing is a start-up hook TikTok's code knows nothing
+ * about and cannot move: no Application class to patch, no method to find again
+ * after the next release.
+ *
+ * All it does is remember the context and ask to be told when an activity
+ * appears.
+ */
+public final class TikFlowProvider extends ContentProvider {
+
+    @Override
+    public boolean onCreate() {
+        final Context context = getContext();
+        if (context == null) return true;
+        TikFlow.attach(context);
+        CrashReports.start(context);
+        try {
+            android.content.SharedPreferences darkSp =
+                    context.getSharedPreferences("sp_dark_mode", Context.MODE_PRIVATE);
+            if (!darkSp.contains("dark_mode")) {
+                darkSp.edit().putInt("dark_mode", 2).apply();
+            }
+        } catch (Throwable ignored) {
+        }
+        // before TikTok builds the services the ghost stands in front of
+        if (!Version.LITE) Ghost.start();
+        try {
+            Context application = context.getApplicationContext();
+            if (application instanceof Application) {
+                WindowCoordinator.start((Application) application);
+            } else {
+                Diary.note("no application yet: " + application);
+            }
+        } catch (Throwable error) {
+            // the mod failing to start is not a reason for the app not to
+            Diary.note("hook failed: " + error);
+        }
+        try {
+            final Context appContext = context.getApplicationContext() != null
+                    ? context.getApplicationContext() : context;
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        CrashReports.ensureHandler(appContext);
+                        if (!Version.LITE) Streaks.start(appContext);
+                    } catch (Throwable error) {
+                        Diary.note("streaks failed to start: " + error);
+                    }
+                }
+            }, 4000L);
+        } catch (Throwable error) {
+            Diary.note("deferred start failed: " + error);
+        }
+        return true;
+    }
+
+    // ------------------------------------------------- handing over a file
+
+    /**
+     * A content uri for a file of the mod's own.
+     *
+     * Android will not install an apk from a path any more; it wants a uri it
+     * can be granted read on. A FileProvider is the usual answer and it needs
+     * an xml resource, which this build cannot add -- but a provider is a
+     * provider, and this one is already declared, so it serves the file
+     * itself.
+     */
+    public static Uri share(Context context, File file) {
+        try {
+            if (!file.isFile()) return null;
+            return Uri.parse("content://" + context.getPackageName() + ".tikflow/"
+                    + file.getName());
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    @Override
+    public ParcelFileDescriptor openFile(Uri uri, String mode) {
+        try {
+            Context context = getContext();
+            if (context == null) return null;
+            String name = uri.getLastPathSegment();
+            // one directory, no traversal, read only: the installer needs the
+            // update and has no business anywhere else
+            if (name == null || name.contains("/") || name.contains("..")) return null;
+            File file = new File(new File(context.getFilesDir(), "tikflow"), name);
+            if (!file.isFile()) return null;
+            return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
+        } catch (Throwable error) {
+            Diary.note("share: " + error);
+            return null;
+        }
+    }
+
+    @Override
+    public Cursor query(Uri uri, String[] projection, String selection, String[] args, String sort) {
+        return null;
+    }
+
+    @Override
+    public String getType(Uri uri) {
+        return null;
+    }
+
+    @Override
+    public Uri insert(Uri uri, ContentValues values) {
+        return null;
+    }
+
+    @Override
+    public int delete(Uri uri, String selection, String[] args) {
+        return 0;
+    }
+
+    @Override
+    public int update(Uri uri, ContentValues values, String selection, String[] args) {
+        return 0;
+    }
+}
